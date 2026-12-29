@@ -1462,7 +1462,9 @@ function drawLabels(ph){
 // ── Highlights (ground layer) ──
 const SVGP = (d, attrs)=>{ const el=document.createElementNS(SVGNS,'path'); el.setAttribute('d', d); Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k, v)); return el; };
 function ringD(c, r){ const P=[]; for(let k=0;k<=28;k++){ const a=k/28*TAU; P.push(G(c[0]+r*Math.cos(a), c[1]+r*Math.sin(a))); } return 'M'+P.map(p=>scr(toCam(cam,p))).join('L'); }
-const txtEl = (p, text, col, size)=>{ const s=project(cam, p), el=document.createElementNS(SVGNS,'text'); el.setAttribute('class','albl'); el.setAttribute('x', s[0].toFixed(1)); el.setAttribute('y', s[1].toFixed(1));
+// a label on the ground, kept whole inside the picture (360 wide) whatever the camera
+const txtEl = (p, text, col, size)=>{ const s=project(cam, p), el=document.createElementNS(SVGNS,'text'); el.setAttribute('class','albl');
+  const hw=text.length*8.2/2 + 8; el.setAttribute('x', clamp(s[0], hw, 360-hw).toFixed(1)); el.setAttribute('y', clamp(s[1], 18, 392).toFixed(1));
   el.setAttribute('fill', col); if(size) el.setAttribute('font-size', size); el.textContent=text; return el; };
 // an arrow on the ground from a to b
 function arrowG(add, a, b, col, w){
@@ -1514,7 +1516,7 @@ function showHighlights(ph){
   }
   if(ph.turn==='face'){
     const X=LANES[1], P=routePts(X).slice(0, 5), names=['DIAGONAL', 'DIAGONAL', 'BACKWARDS', 'DIAGONAL'];
-    const LP=[[X-1.75, .45], [X+.55, 2.55], [X+2.7, 3.85], [X-.55, 5.25]];       // label spots, clear of the lines
+    const LP=[[X-1.75, .45], [X+.55, 2.55], [X+3.3, 3.5], [X-.55, 5.25]];       // label spots, clear of the lines
     for(let k=0;k<4;k++){ const a=P[k], b=P[k+1], d=unit([b[0]-a[0], b[1]-a[1]]);
       arrowG(add, add2(a, d, .35), add2(b, d, -.35), k===2 ? '#22b56e' : 'rgba(255,224,102,0.85)', k===2 ? 3.2 : 2.2);
       add(txtEl([LP[k][0], .05, LP[k][1]], names[k], k===2 ? '#9be3b8' : '#ffe066')); }
